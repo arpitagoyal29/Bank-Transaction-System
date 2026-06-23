@@ -1,0 +1,111 @@
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+app.js ke -> 2 kaam hoge -> 1) server ke instance ko create krna 
+2) sever ko config krna -> means -> kon konse middleware use krr rhe h, kitne types ke API hone vali h
+
+add scripts -> nodemon server.js "dev" -> npm run dev -> isko hum development ke time run krege
+node server.js "start" -> jbb hume server live krna hoga tbb -> npm run start (yeah live hoga yaha hume chnages nhi krne hote)
+
+hume server ko DB se connect krna h -> process.exit(1) > why exit? because db connect nhi hua toh most of things nhi ho skti
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+abb hume -> implement krna h -> authentication, sath m kuch end points krne hoge 
+-> jisme user register krr skta h, login krr skta h, or kuch additional functionality add krni ho like
+jaise koi email address se register hota h uss email prr ek eamil pahoch jaani chayiye
+
+-> user authentication -> schema create krege
+-> see userschema -> types
+-> also password ko kbhi bhi -> direct store nhi krte -> hash krke store krte h
+userSchema.pre("save",async (next) => {
+
+})
+-> hashing one way hoti h -> plain text. -> hash, hash -> plain text not possible
+for this we required -> package -> npm i bcryptjs
+
+-> custom function -> to check during login password is correct or not
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+abb hume yaha end points create krna h -> jha user login bhi krr skta h or register bhi
+AUTHENTICATION -> register, login -> route
+auth.router.js -> router create kiya express.Router(), export and import in app (yaha as a middleware)
+auth.routes.js -> LOGIN, REGISTER
+register -> POST, LOGIN -> POST  (logic -> controller)
+
+Resiteration controler -> first we check is user email already exists -> for better UI
+-> then create user, we have to create a token with expiry, and send it to cookie
+we require this in app.js
+-> see expiry will be an objevt in jwt.sign() -> register api
+
+Login controller -> first find user on the basis of email, if email not fonund -> invalid user
+valid user -> compare its password -> if matches -> token, if not -> invalid
+
+humne register and login API -> KRLI
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+Abb hume email vali functionality add krni h -> register krne ke baad email chli jaye
+iske liye hume chayiye -> node mailer (google ka use krte h -> email address)
+production prr company ke email address se create kroge
+abhi ke liye hum -> apne email address se krege -> but not private one
+node mailer -> power deta h express ko -> kisi ko bhi mail bhej ske
+
+hum documentaion -> dekhege
+GOOGLE API -> hum iska use alg alg project krte h depends on use case
+(new mail )-> test.gmail.arpita.2026
+Create project in -> https://console.developers.google.com/
+(Follow docs)
+after -> services -> folder 
+transporter -> google ke email server se interact(SMTP server) krne ke liye hume -> transporter use krna pdtha h 
+(aise koi bhi interact nhi krr skta -> uske liye credentials chayiye)
+->> see email.services.js -> (See code) -> understnad the code
+--> hum aise alg alg template create krke -> email krr skte h
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+--> core feature -> "transaction" kaise hoti h?
+actual banking system -> m transaction with the help of Accounts hoti h
+(ek user ka account hota h -> main data)
+-> transactions ke liye -> alg accounts create kiye jaate h -> ek user ke multiple accounts bhi ho skte h
+inhi ke liye hum ek model create krege -> account.model.js
+
+-> "balance" -> banking system m hum kbhi bhi balance ko hard coded nhi krte
+for caching -> we can store in cache -> kya user ka balanec chl rha h
+DB m kbhi bhi directly balance store nhi hota -> usi ke liye hum ledger ka use krte h
+-> Balance ko hum ledger ke through implement krege
+
+-> schema define krdiya, model bnalaiya
+-> abb hum kuch endpoints or API create krege, account ko create kregii, user ke jitne bhi account hoge unko fetch kregi
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+--> isko OPTIMIZED bnate h
+-> dekho bhot saare user ho skte h, unke multiple accounts ho skte h -> hume jbb user accounts ko search krna hoga
+-> tbb searching fast ho -> iske liye hum 'INDEX' add krege schema m
+-> index -> is used for search fast -> behind mecahnism (B+ tree)
+-> accountSchmema prr compound index bhi create krege(DOCS)
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+abb hum API create krege
+-> account routes (connect in app.js)
+->> controller -> account.controller
+-> controller -> user se data lege -> account create krege
+-> but data lene ke baad kuch checkpoint(like user logged in h yaa nhi?) -> uske liye middleware use krege
+->user logged in mtlab -> jo user request bhej rha h woh user valid h yaa nhi?
+-> kaise krege? -> register ke time humne token diya the woh check krege token -> cookies m h yaa nhi (h -> verify kro)
+-> ek new folder bnayege ->. middleware -> auth.middleware.js -> check the valid logged in user
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+auth middleware ka kaam -> token ko check kro cookies or header m
+agr nhi milti toh user not found
+mil jaati h toh -> uske token ko veify kro -> verify hone ke baad uski id se uss user ko find kro iss user ko store krke, return
+iss middleware ko hum accounts route m require krege
+--> accountController ->. abb account create krr dege
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+(docs) -> LEDGER
+abb hum -> transaction model create krege -> isme 2 account involve hote h -> (from account, to account)
+after creating this -> we have to make ledger entry(audit) -> iska model create krege
+ledger -> single source of truth h -> hum iski entry ko edit nhi krte -> immutable : true
+ledger ko kbhi bhi hum change nhi krte -> iske liye hum hooks ka use krege
+ledger.model
+
+--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>--------------->>>>>>>>>>>>>>
+abb hum business logic likhne vale h -> amount kaise deduct hoga, dusre account m kaise jayega
+transaction -> routes
+
